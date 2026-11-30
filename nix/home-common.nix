@@ -39,6 +39,10 @@
       commit = "";
       pr = "";
     };
+    # Nix owns the claude binary; stop the native auto-updater from reinstalling to ~/.local/bin
+    env = {
+      DISABLE_AUTOUPDATER = "1";
+    };
   };
 
   home.file.".claude/statusline.sh" = {
