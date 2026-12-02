@@ -45,6 +45,19 @@
     };
   };
 
+  # Global instructions from this repo
+  home.file.".claude/CLAUDE.md".source = ../.claude/CLAUDE.md;
+
+  # Link each skill and command separately
+  home.file.".claude/skills" = {
+    source = ../.claude/skills;
+    recursive = true;
+  };
+  home.file.".claude/commands" = {
+    source = ../.claude/commands;
+    recursive = true;
+  };
+
   home.file.".claude/statusline.sh" = {
     executable = true;
     text = ''
