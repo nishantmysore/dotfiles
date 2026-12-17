@@ -106,6 +106,59 @@
     };
   };
 
+  # Homepage dashboard: one landing page linking every service, so there are no
+  # ports to remember. Reach it at http://nishraptorserver (Caddy on :80 below).
+  services.homepage-dashboard = {
+    enable = true;
+    allowedHosts = lib.concatStringsSep "," [
+      "nishraptorserver"
+      "nishraptorserver.taile88501.ts.net"
+      "100.100.175.63"
+      "localhost:8082"
+      "127.0.0.1:8082"
+    ];
+    settings = {
+      title = "nishraptorserver";
+      headerStyle = "clean";
+      layout.Media = { style = "row"; columns = 3; };
+    };
+    widgets = [
+      { resources = { cpu = true; memory = true; disk = "/"; }; }
+    ];
+    services =
+      let
+        host = "http://nishraptorserver.taile88501.ts.net";
+        svc = name: icon: port: path: description: {
+          ${name} = {
+            inherit icon description;
+            href = "${host}:${toString port}${path}";
+            siteMonitor = "http://127.0.0.1:${toString port}${path}";
+          };
+        };
+      in
+      [
+        {
+          Media = [
+            (svc "Jellyfin" "jellyfin.png" 8096 "/" "Movies & TV")
+            (svc "Plex" "plex.png" 32400 "/web" "Movies & TV")
+            (svc "Transmission" "transmission.png" 9091 "/transmission/web/" "Torrents")
+          ];
+        }
+        {
+          Home = [
+            (svc "Home Assistant" "home-assistant.png" 8123 "/" "Smart home")
+          ];
+        }
+      ];
+  };
+
+  # Plain-HTTP front door on :80 so the dashboard is just http://nishraptorserver.
+  services.caddy = {
+    enable = true;
+    virtualHosts.":80".extraConfig = "reverse_proxy 127.0.0.1:8082";
+  };
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 80 ];
+
   # Firewall
   networking.firewall.allowedTCPPorts = [ 8123 21064 ];
   # 4002: Govee LAN API replies (govee_light_local integration)
